@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.core.deps import current_user, get_db, require
 from app.core.tenant import tenant
+from app.core import plans
 from app.models.access import HotelMembership, Role, User
 from app.models.tenancy import Department, Hotel, Organization
 
@@ -31,12 +32,17 @@ def role_id(db: Session, code: str):
 @router.post("", status_code=201)
 def create_hotel(data: Named, user: User = Depends(current_user), db: Session = Depends(get_db)):
     owner = role_id(db, "owner")
-    if db.scalar(select(HotelMembership.id).where(HotelMembership.user_id == user.id, HotelMembership.role_id == owner)):
-        raise HTTPException(403, "Your account already has a hotel. Multiple properties will be a Premium feature")
-    organization = Organization(name=data.name)
-    db.add(organization)
-    db.flush()
-    hotel = Hotel(organization_id=organization.id, name=data.name)
+    organization_id = db.scalar(select(Hotel.organization_id).join(HotelMembership, HotelMembership.hotel_id == Hotel.id)
+                                .where(HotelMembership.user_id == user.id, HotelMembership.role_id == owner).limit(1))
+    if organization_id:
+        plans.check_new_property(db, organization_id)
+    else:
+        organization = Organization(name=data.name)
+        db.add(organization)
+        db.flush()
+        organization_id = organization.id
+        plans.start_trial(db, organization_id)
+    hotel = Hotel(organization_id=organization_id, name=data.name)
     db.add(hotel)
     db.flush()
     db.add(HotelMembership(user_id=user.id, hotel_id=hotel.id, role_id=owner))
@@ -68,6 +74,7 @@ def add_staff(data: Staff, hotel: Hotel = Depends(require("staff.manage")), db: 
     person = db.scalar(select(User).where(User.email == data.email.lower()))
     if not person:
         raise HTTPException(404, "Ask this person to register first")
+    plans.check_staff_limit(db, hotel.organization_id, person.id)
     db.add(HotelMembership(user_id=person.id, hotel_id=hotel.id, role_id=role_id(db, data.role)))
     db.commit()
     return {"email": person.email, "role": data.role}
