@@ -1,6 +1,6 @@
 import uuid
-from datetime import date
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, UniqueConstraint
+from datetime import date, datetime
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base, Record, HotelRecord, hotel_fk, same_hotel_fk
@@ -59,6 +59,7 @@ class Payment(HotelRecord, Base):
     method: Mapped[str]
     status: Mapped[str] = mapped_column(server_default="unverified")
     verified_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class PaymentEvent(Record, Base):

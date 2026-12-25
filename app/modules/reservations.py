@@ -183,6 +183,7 @@ def decide(payment_id: uuid.UUID, decision: Literal["verify", "reject"], hotel: 
             raise HTTPException(409, f"This payment is already {payment.status}")
         payment.status = "verified" if decision == "verify" else "rejected"
         payment.verified_by = user.id
+        payment.verified_at = datetime.now(ZoneInfo("UTC"))
     log(db, hotel, user, "payment." + decision, payment.id)
     db.commit()
     return payment_view(payment)
