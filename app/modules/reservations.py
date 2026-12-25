@@ -11,6 +11,7 @@ from app.core import plans
 from app.core.deps import current_user, get_db, require
 from app.core.guard import allowed, found, owned
 from app.core.tenant import tenant
+from app.modules.housekeeping import after_checkout
 from app.models.access import User
 from app.models.operations import AuditLog, Guest, Payment, Reservation, Room, RoomCategory
 from app.models.tenancy import Hotel
@@ -166,6 +167,8 @@ def move(reservation_id: uuid.UUID, action: Literal["confirm", "check-in", "chec
         if action == "check-out":
             db.get(Room, item.room_id, with_for_update=True).status = "dirty"
         item.status = after[action]
+    if action == "check-out":
+        after_checkout(db, hotel, item.room_id, user)
     log(db, hotel, user, "reservation." + action, item.id)
     db.commit()
     return view(item)
