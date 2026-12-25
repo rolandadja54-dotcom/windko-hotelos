@@ -147,12 +147,12 @@ def record_payment(reservation_id: uuid.UUID, data: NewPayment,
 
 
 @router.post("/reservations/{reservation_id}/{action}")
-def move(reservation_id: uuid.UUID, action: Literal["confirm", "check-in", "check-out", "cancel"],
+def move(reservation_id: uuid.UUID, action: Literal["approve", "confirm", "check-in", "check-out", "cancel"],
          hotel: Hotel = Depends(require("reservations.manage")), user: User = Depends(current_user),
          db: Session = Depends(get_db)):
-    before = {"confirm": ["pending"], "check-in": ["confirmed"], "check-out": ["checked_in"],
+    before = {"approve": ["enquiry"], "confirm": ["pending"], "check-in": ["confirmed"], "check-out": ["checked_in"],
               "cancel": ["enquiry", "pending", "confirmed"]}
-    after = {"confirm": "confirmed", "check-in": "checked_in", "check-out": "checked_out", "cancel": "cancelled"}
+    after = {"approve": "pending", "confirm": "confirmed", "check-in": "checked_in", "check-out": "checked_out", "cancel": "cancelled"}
     with tenant(db, hotel.id):
         item = get_reservation(db, reservation_id, *before[action])
         if action == "confirm" and paid(db, item.id) < item.total_amount:
