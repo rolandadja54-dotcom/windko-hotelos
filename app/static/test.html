@@ -1,0 +1,208 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windko HotelOS (test)</title>
+<style>
+:root{--g:#0f766e;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,sans-serif;background:#f1f5f9;color:var(--ink)}
+input,select,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:inherit}
+input:focus,select:focus{outline:2px solid #5eead4;border-color:var(--g)}
+button{cursor:pointer;background:var(--g);color:#fff;border:0;font-weight:600}button:hover{filter:brightness(1.08)}button.alt{background:#e2e8f0;color:var(--ink)}
+#app{display:flex;min-height:100vh}aside{width:220px;background:#0b1f24;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+aside b{color:#fff;font-size:17px;margin:0 8px 16px}aside button{background:none;text-align:left;color:#cbd5e1;font-weight:500}aside button.on{background:var(--g);color:#fff}
+aside button.alt{margin-top:auto;background:#17343b;color:#fff}main{flex:1;padding:28px;min-width:0}h2{margin:0 0 20px}h3{margin:0 0 12px;font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;overflow-x:auto}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;color:var(--mut);letter-spacing:.05em}td,th{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}
+td button{padding:6px 11px;margin:2px;font-size:12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:18px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}.tile strong{display:block;font-size:28px}.tile span,small{color:var(--mut)}
+.tag{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}.open{background:#fee2e2;color:#991b1b}.progress{background:#fef3c7;color:#92400e}.done{background:#dcfce7;color:#166534}
+#auth{max-width:420px;margin:6vh auto;padding:0 14px}#auth form{flex-direction:column;align-items:stretch}.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1}
+.depts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.depts label{border:1px solid var(--line);border-radius:10px;padding:9px;cursor:pointer}
+#toast{position:fixed;top:16px;right:16px;max-width:360px;padding:13px 18px;border-radius:12px;color:#fff;z-index:9;box-shadow:0 8px 24px #0004}
+@media(max-width:700px){#app{display:block}aside{width:auto;flex-direction:row;flex-wrap:wrap}main{padding:14px}}
+
+aside{width:240px;position:sticky;top:0;height:100vh;overflow-y:auto;background:#fff;border-right:1px solid var(--line)}
+aside b{color:var(--ink)}aside button{color:#475569;display:flex;gap:10px;align-items:center;padding:9px 12px}aside button:hover{background:#f1f5f9;filter:none}
+aside button.on{background:#ecfdf5;color:var(--g)}aside button.alt{background:#f1f5f9;color:var(--ink)}aside h6{margin:14px 12px 4px;font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
+main{max-width:1200px}.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:22px}.top h2{margin:0;font-size:24px}
+.banner{background:linear-gradient(100deg,#0f766e,#115e59);color:#fff;border-radius:14px;padding:14px 20px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.banner button,.hero button.alt{background:#fff;color:var(--g)}.tile{box-shadow:0 1px 2px #0f172a0d}
+.hero{text-align:center;padding:64px 20px 36px;max-width:760px;margin:auto}.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}.hero p{font-size:17px;color:var(--mut)}
+.nav{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:auto;padding:18px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;max-width:1100px;margin:0 auto 30px;padding:0 18px;align-items:stretch}
+.plan{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px}.plan.best{border:2px solid var(--g);box-shadow:0 14px 34px #0f766e26}
+.price{font-size:34px;font-weight:800}.price small{font-size:14px;font-weight:400}.plan ul{list-style:none;padding:0;margin:0;flex:1}.plan li{padding:5px 0}.plan li::before{content:"✓ ";color:var(--g);font-weight:800}
+.plan li.soon{color:#94a3b8}.plan li.soon::before{content:"○ ";color:#94a3b8}.note{text-align:center;color:var(--mut);padding:0 18px 40px}
+@media(max-width:700px){aside{position:static;height:auto;width:auto}aside h6{width:100%}}
+.badge{margin-left:auto;background:#dc2626;color:#fff;border-radius:99px;min-width:20px;padding:0 6px;font-size:11px;font-weight:700;line-height:20px;text-align:center}
+td .badge{display:inline-block;margin-left:8px}
+</style>
+<div id="toast" hidden></div><div id="root"></div>
+<script>
+let token=sessionStorage.getItem("t")||"",hotel="",hotels=[],page="My work",me={permissions:[]};
+const pending=JSON.parse(sessionStorage.getItem("p")||"{}"),root=document.getElementById("root");
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids.filter(k=>k!=null));return n};
+function toast(msg,ok){const t=document.getElementById("toast");t.textContent=msg;t.style.background=ok?"#1b7f4b":"#b3261e";t.hidden=false;clearTimeout(t.timer);t.timer=setTimeout(()=>t.hidden=true,6000)}
+function explain(d,status){const x=d&&d.detail;if(typeof x==="string")return x;if(Array.isArray(x))return x.map(e=>e.loc.at(-1)+": "+e.msg).join("; ");
+ if(x)return Object.values(x).join(" · ").replaceAll("_"," ");return "Request failed ("+status+")"}
+async function api(path,method="GET",body){
+ const r=await fetch(path,{method,headers:{"Content-Type":"application/json",...(token&&{Authorization:"Bearer "+token})},body:body&&JSON.stringify(body)}).catch(()=>{throw Error("Server is not running")});
+ const d=await r.json().catch(()=>null);
+ if(r.status===401&&token){signOut()}
+ if(!r.ok)throw Error(explain(d,r.status));return d}
+const h=p=>"/api/hotels/"+hotel+p;
+async function run(button,job,done){if(button)button.disabled=true;try{await job();if(done)toast(done,true)}catch(e){toast(e.message)}if(button)button.disabled=false}
+function btn(label,job,done="Done",alt){const b=el("button",{textContent:label,type:"button",className:alt?"alt":""});b.onclick=()=>run(b,async()=>{await job();await render()},done);return b}
+// field: [name, label, type or list of [value,text], optional]
+function form(title,fields,label,submit,done="Saved"){
+ const f=el("form"),inputs={};
+ for(const [name,text,type="text",optional] of fields){
+  let i;if(Array.isArray(type)){i=el("select",{},el("option",{value:"",textContent:text}),...type.map(([v,t])=>el("option",{value:v,textContent:t})))}
+  else i=el("input",{type,placeholder:text,title:text});
+  if(type==="date")f.append(el("span",{textContent:text}));
+  i.required=!optional;inputs[name]=[i,type];f.append(i)}
+ const go=el("button",{textContent:label});f.append(go);
+ f.onsubmit=e=>{e.preventDefault();const data={};for(const [n,[i,t]] of Object.entries(inputs))if(i.value!=="")data[n]=t==="number"?Number(i.value):i.value;
+  run(go,async()=>{await submit(data);await render()},done)};
+ return el("div",{className:"card"},el("h3",{textContent:title}),f)}
+function table(title,heads,rows){return el("div",{className:"card"},el("h3",{textContent:title}),
+ rows.length?el("table",{},el("tr",{},...heads.map(x=>el("th",{textContent:x}))),...rows.map(r=>el("tr",{},...r.map(c=>el("td",{},...[].concat(c??"")))))):el("p",{textContent:"Nothing here yet."}))}
+const money=k=>"₦"+(k/100).toLocaleString(),pick=a=>a.map(x=>[x,x.replaceAll("_"," ")]);
+function signOut(){page="My work";log.length=0;token="";hotel="";sessionStorage.clear();render()}
+async function login(d){token=(await api("/api/auth/login","POST",d)).access_token;sessionStorage.setItem("t",token)}
+
+const can=p=>me.permissions.includes(p);
+const DEPTS=["receptionist","housekeeping","maintenance","accountant","manager"];
+const when=t=>t?new Date(t).toLocaleString():"-";
+const tag=s=>el("span",{className:"tag "+(s==="resolved"?"done":s==="open"?"open":"progress"),textContent:s==="resolved"?"Done":s==="open"?"Not done":"In progress"});
+const tiles=list=>el("div",{className:"grid"},...list.map(([label,value,sub])=>el("div",{className:"tile"},el("span",{textContent:label}),el("strong",{textContent:value}),sub?el("small",{textContent:sub}):null)));
+function ticket(x){const line=(a,b)=>el("div",{},el("small",{textContent:a+": "}),String(b||"Not given"));
+ return el("div",{className:"tile"},tag(x.status),el("h3",{textContent:(x.room?"Room "+x.room:"Room not given")+" · "+x.category}),el("p",{textContent:x.description}),
+ line("Guest",x.occupant),line("Phone",x.phone),line("Priority",x.priority),line("Assigned to",x.assignee),line("Reported",when(x.created_at)),
+ x.status==="resolved"?line("Done",when(x.resolved_at)):null,x.status==="resolved"?line("Done by",x.done_by):null,x.status==="resolved"?line("Note",x.resolution):resolve(x))}
+const tickets=(title,list)=>[el("h3",{textContent:title+" ("+list.length+")"}),list.length?el("div",{className:"grid"},...list.map(ticket)):el("div",{className:"card",textContent:"Nothing here."})];
+const NEEDS={"Control centre":"reports.view","My work":"complaints.work",Dashboard:"reports.view",Rooms:"reservations.manage",Guests:"reservations.manage",Bookings:"reservations.manage",Payments:"payments.verify",Housekeeping:"housekeeping.work",Complaints:"complaints.manage",History:"complaints.work",Approvals:"staff.manage",WhatsApp:"whatsapp.manage",Staff:"staff.manage",Plan:"reports.view"};
+const resolve=x=>btn("Resolve",()=>{const note=prompt("How was it resolved?");if(!note)throw Error("A resolution note is needed");return api(h(`/complaints/${x.id}/resolve`),"POST",{resolution:note})},"Resolved");
+let showAuth=false;
+// SAMPLE PRICES: change these three to your real monthly prices.
+const PLANS=[
+ {id:"basic",name:"Basic",price:"₦25,000",line:"A digital front desk for small hotels",items:["Rooms, guests and reservations","No double booking","Manual payment verification","Reservation tickets","Housekeeping tasks and complaints","Daily booking and revenue report","Up to 5 staff"],soon:["Live WhatsApp connection"]},
+ {id:"standard",name:"Standard",price:"₦60,000",line:"Automation for busy hotels",best:true,items:["Everything in Basic","Automatic cleaning tasks","Automatic complaint routing","Up to 20 staff"],soon:["Online payments","AI voice receptionist","Inventory and expenses"]},
+ {id:"premium",name:"Premium",price:"₦150,000",line:"For hotel groups",items:["Everything in Standard","Up to 10 properties","Up to 100 staff"],soon:["Revenue forecasting","Maintenance planning","VIP guest management","Suppliers and budgets"]}];
+const planCards=(current,action)=>el("div",{className:"plans"},...PLANS.map(p=>{const b=el("button",{textContent:current===p.id?"Your current plan":action.label(p),className:p.best?"":"alt",disabled:current===p.id});b.onclick=()=>action.click(p);
+ return el("div",{className:"plan"+(p.best?" best":"")},el("h3",{textContent:p.name+(p.best?"  ·  Most popular":"")}),el("small",{textContent:p.line}),el("div",{className:"price"},p.price,el("small",{textContent:" / month"})),
+ el("ul",{},...p.items.map(t=>el("li",{textContent:t})),...p.soon.map(t=>el("li",{className:"soon",textContent:t+" (coming soon)"}))),b)}));
+function open_(m){mode=m;showAuth=true;render();scrollTo(0,0)}
+function landing(){const act=(t,m,alt)=>{const b=el("button",{textContent:t,className:alt?"alt":""});b.onclick=()=>open_(m);return b};
+ return el("div",{},el("div",{className:"nav"},el("b",{textContent:"Windko HotelOS"}),act("Sign in","Sign in",true)),
+ el("div",{className:"hero"},el("h1",{textContent:"Run your whole hotel from one calm screen"}),el("p",{textContent:"Bookings, payments, housekeeping and guest complaints, with every staff member seeing exactly what to do."}),act("Start 14-day free trial","New hotel")),
+ planCards(null,{label:()=>"Start free trial",click:()=>open_("New hotel")}),el("p",{className:"note",textContent:"The free trial runs on the Basic plan. No card needed."}))}
+const ICONS={"Control centre":"M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z","My work":"M9 11l3 3 8-8M20 12v8H4V4h11",Dashboard:"M4 20V10M10 20V4M16 20v-7M22 20H2",Rooms:"M3 18V6M3 14h18v4M21 14V10H9v4",Guests:"M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8M4 21c1-5 15-5 16 0",Bookings:"M4 5h16v16H4zM4 10h16M8 3v4M16 3v4",Payments:"M3 6h18v12H3zM3 10h18",Housekeeping:"M14 3l-4 10M7 13h8l2 8H5z",Complaints:"M4 4h16v12H9l-5 5zM12 7v4M12 13v.5",History:"M12 7v5l3 2M4 12a8 8 0 1 0 3-6M4 3v4h4",Approvals:"M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM9 12l2 2 4-4",WhatsApp:"M21 12a9 9 0 0 1-13 8l-5 1 1-5a9 9 0 1 1 17-4",Staff:"M9 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6M3 20c0-6 12-6 12 0M17 6a3 3 0 0 1 0 5M18 15c2 1 3 2 3 5",Plan:"M12 3l3 6 6 1-4.5 4 1 6-5.500-3-5.500 3 1-6L3 10l6-1z"};
+const icon=n=>{const t=document.createElement("span");t.innerHTML=`<svg viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;return t.firstChild};
+const GROUPS=[["Overview",["Control centre","My work","Dashboard"]],["Front desk",["Bookings","Guests","Rooms","Payments","WhatsApp"]],["Operations",["Housekeeping","Complaints","History"]],["Management",["Staff","Approvals","Plan"]]];
+async function sample(){const made=await api(h("/room-categories"),"POST",{name:"Sample Deluxe",capacity:2,nightly_price_kobo:2500000});
+ for(const number of ["S101","S102","S103"])await api(h("/rooms"),"POST",{number,category_id:made.id});
+ await api(h("/guests"),"POST",{full_name:"Sample Guest",phone:"+2348000000123"})}
+const PAGES={
+async "Control centre"(){const o=await api(h("/overview"));
+ return[tiles([["Not done",o.open],["Done",o.done],["Waiting over 1 hour",o.late],["Sign-ups to approve",o.requests]]),
+ el("h3",{textContent:"Departments"}),tiles(o.departments.map(d=>[d.name,d.open+" not done",d.staff+" staff · "+d.done+" done"])),
+ ...tickets("Unanswered complaints",(await api(h("/board"))).filter(x=>x.status==="open"))]},
+async "My work"(){const [list,notes]=await Promise.all([api(h("/board?mine=true")),api(h("/notifications"))]);
+ return[...tickets("My tasks",list.filter(x=>x.status!=="resolved")),table("Notifications",["Message"],notes.map(n=>[n.message]))]},
+async History(){const list=(await api(h("/board"))).filter(x=>x.status==="resolved");
+ return[table("Completed complaints",["Room","Guest","Type","Details","Reported","Done","Done by","Note"],list.map(x=>[x.room,x.occupant,x.category,x.description,when(x.created_at),when(x.resolved_at),x.done_by,x.resolution]))]},
+async Approvals(){const r=await api(h("/join-requests"));
+ return[el("div",{className:"card"},el("h3",{textContent:"Hotel code for staff sign-up: "+r.code}),el("small",{textContent:"Give this only to your own staff. Nobody gets access until you approve them."})),
+ table("Sign-up requests",["Name","Email","Phone","Department","Status",""],r.requests.map(x=>[x.name,x.email,x.phone,x.role,x.status,x.status==="pending"?[["approve","Approve"],["reject","Reject"]].map(([d,t])=>btn(t,()=>api(h(`/join-requests/${x.id}/${d}`),"POST"),t+"d",d==="reject")):""]))]},
+async Payments(){const p=await api(h("/payments"));return[table("Payments waiting for verification. Check the bank before verifying.",["Booking","Guest","Amount","Method",""],p.map(x=>[x.booking,x.guest,money(x.amount_kobo),x.method.replace("_"," "),[["verify","Verify"],["reject","Reject"]].map(([d,t])=>btn(t,()=>api(h(`/payments/${x.id}/${d}`),"POST"),"Done",d==="reject"))]))]},
+async Dashboard(){const r=await api(h("/reports/daily"));return[tiles([["Verified revenue",money(r.verified_revenue_kobo)],["New bookings",r.new_bookings],["Arrivals",r.arrivals],["Departures",r.departures],["Rooms booked",r.rooms_booked+" of "+r.rooms],["Open complaints",r.open_complaints_now]])]},
+async Rooms(){const [c,r]=await Promise.all([api(h("/room-categories")),api(h("/rooms"))]);
+ const issues={};if(can("complaints.work"))(await api(h("/board")).catch(()=>[])).forEach(x=>{if(x.status!=="resolved"&&x.room)issues[x.room]=(issues[x.room]||0)+1});
+ return[can("rooms.manage")&&form("1. Add a room type",[["name","Name e.g. Deluxe"],["price","Price per night (₦)","number"],["capacity","Guests","number"]],"Add type",d=>api(h("/room-categories"),"POST",{name:d.name,capacity:d.capacity,nightly_price_kobo:Math.round(d.price*100)})),
+ can("rooms.manage")&&form("2. Add a room",[["number","Room number"],["category_id","Room type",c.map(x=>[x.id,x.name+" "+money(x.nightly_price_kobo)])]],"Add room",d=>api(h("/rooms"),"POST",d)),
+ table("Rooms",["Room","Status",""],r.map(x=>[[x.number,issues[x.number]?el("span",{className:"badge",textContent:issues[x.number],title:"Unresolved complaints"}):""],x.status,["available","dirty","out_of_service"].filter(s=>s!==x.status).map(s=>btn("Set "+s.replaceAll("_"," "),()=>api(h("/rooms/"+x.id+"/status"),"PATCH",{status:s}),"Updated",true))]))]},
+async Guests(){const g=await api(h("/guests"));return[form("Add a guest",[["full_name","Full name"],["phone","Phone e.g. +2348012345678","tel"],["email","Email (optional)","email",true]],"Add guest",d=>api(h("/guests"),"POST",d)),table("Guests",["Name","Phone"],g.map(x=>[x.full_name,x.phone]))]},
+async Bookings(){const [rooms,guests,list]=await Promise.all([api(h("/rooms")),api(h("/guests")),api(h("/reservations?limit=100"))]);
+ const move=(x,a,t,alt)=>btn(t,()=>api(h(`/reservations/${x.id}/${a}`),"POST"),t+" done",alt);
+ return[form("New booking",[["guest_id","Guest",guests.map(g=>[g.id,g.full_name])],["room_id","Room",rooms.map(r=>[r.id,r.number])],["check_in","Check in","date"],["check_out","Check out","date"]],"Book",d=>api(h("/reservations"),"POST",d),"Booked"),
+ table("Bookings",["Reference","Dates","Total","Status","Actions"],list.map(x=>{const a=[],s=x.status;
+  if(s==="enquiry")a.push(move(x,"approve","Approve"));
+  if(s==="pending"){a.push(btn("Record full cash payment",()=>api(h(`/reservations/${x.id}/payments`),"POST",{amount_kobo:x.total_kobo,method:"cash",reference:x.reference+"-"+Date.now()}),"Recorded. Waiting for verification"));
+   a.push(move(x,"confirm","Confirm"))}
+  if(s==="confirmed")a.push(move(x,"check-in","Check in"));if(s==="checked_in")a.push(move(x,"check-out","Check out"));
+  if(["enquiry","pending","confirmed"].includes(s))a.push(move(x,"cancel","Cancel",true));
+  return[x.reference,x.check_in+" → "+x.check_out,money(x.total_kobo),s,a]}))]},
+async Housekeeping(){const [rooms,tasks,notes]=await Promise.all([api(h("/rooms")),api(h("/tasks")),api(h("/notifications"))]);
+ const num=Object.fromEntries(rooms.map(r=>[r.id,r.number]));
+ return[can("housekeeping.manage")&&form("New cleaning task",[["room_id","Room",rooms.map(r=>[r.id,r.number])],["note","Note (optional)","text",true]],"Create task",d=>api(h("/tasks"),"POST",d)),
+ table("Tasks",["Room","Status",""],tasks.map(t=>[num[t.room_id],t.status,t.status==="done"?"":btn(t.status==="open"?"Start":"Mark done",()=>api(h(`/tasks/${t.id}/${t.status==="open"?"start":"done"}`),"POST"))])),
+ table("Notifications",["Message"],notes.map(n=>[n.message]))]},
+async Complaints(){const [rooms,list]=await Promise.all([api(h("/rooms")),api(h("/board"))]);
+ return[form("Log a complaint",[["room_id","Room",rooms.map(r=>[r.id,r.number])],["category","Type",pick(["room","cleanliness","noise","staff","billing","food","other"])],["priority","Priority",pick(["low","normal","high","urgent"])],["description","What happened (5+ letters)"]],"Submit",d=>api(h("/complaints"),"POST",d)),
+ ...tickets("Active complaints",list.filter(x=>x.status!=="resolved"))]},
+async WhatsApp(){const list=await api(h("/whatsapp/conversations"));
+ return[form("Pretend to be a guest",[["phone","Guest phone e.g. +2348012345678","tel"],["message","Message e.g. rooms, book, staff"]],"Send",async d=>{const r=await api(h("/whatsapp/simulate"),"POST",d);log.unshift([d.message,r.reply||"(waiting for a staff member)"])},"Sent"),
+ table("This session",["Guest","Assistant"],log),
+ table("Conversations",["Phone","Needs staff",""],list.map(c=>[c.phone,c.needs_human?"Yes":"No",c.needs_human?btn("Give back to assistant",()=>api(h(`/whatsapp/conversations/${c.id}/release`),"POST")):""]))]},
+async Staff(){const s=await api(h("/staff"));return[form("Add staff (they must register first)",[["email","Their email","email"],["role","Role",pick(["manager","receptionist","housekeeping","maintenance","accountant"])]],"Add",d=>api(h("/staff"),"POST",d)),table("Staff",["Name","Role"],s.map(x=>[x.full_name,x.role]))]},
+async Plan(){const p=await api(h("/subscription"));
+ const choose=d=>me.is_super_admin?run(null,async()=>{await api("/api/admin"+h("/subscription").slice(4),"PUT",{plan:d.id});await render()},"Plan changed"):toast("Contact Windko to move to "+d.name,true);
+ return[tiles([["Current plan",p.plan.toUpperCase()],["Status",p.status],["Renews or ends",p.ends_at?p.ends_at.slice(0,10):"-"]]),planCards(p.plan,{label:d=>"Choose "+d.name,click:choose})]}
+};
+const log=[];
+let turn=0;
+let mode="Sign in";
+function staffForm(withAccount){
+ const fields=[...(withAccount?[["full_name","Full name"],["email","Email","email"],["password","Password (10+ characters)","password"]]:[]),["phone","Phone number","tel"],["code","Hotel code (ask your admin)"]];
+ const f=el("form"),inputs=fields.map(([name,text,type="text"])=>{const i=el("input",{name,type,placeholder:text,required:true});f.append(i);return i});
+ const depts=el("div",{className:"depts"},...DEPTS.map(d=>el("label",{},el("input",{type:"radio",name:"role",value:d,required:true})," "+d[0].toUpperCase()+d.slice(1))));
+ const go=el("button",{textContent:"Send sign-up request"});f.append(el("small",{textContent:"Choose your department"}),depts,go);
+ f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));run(go,async()=>{
+  if(withAccount){await api("/api/auth/register","POST",{email:d.email,password:d.password,full_name:d.full_name});await login(d)}
+  await api("/api/join","POST",{code:d.code,phone:d.phone,role:d.role});await render()},"Request sent. Wait for approval")};
+ return el("div",{className:"card"},el("h3",{textContent:"Join your hotel as staff"}),f)}
+async function render(){
+ const mine=++turn;
+ if(!token){if(!showAuth){root.replaceChildren(landing());return}
+  const back=el("button",{textContent:"← Plans and pricing",className:"alt"});back.onclick=()=>{showAuth=false;render()};const tabs=el("div",{className:"tabs"},...["Sign in","Staff sign up","New hotel"].map(n=>{const b=el("button",{textContent:n,className:n===mode?"":"alt"});b.onclick=()=>{mode=n;render()};return b}));
+  const body=mode==="Sign in"?form("Welcome back",[["email","Email","email"],["password","Password","password"]],"Sign in",login,"Signed in"):
+   mode==="Staff sign up"?staffForm(true):form("Register your hotel",[["full_name","Your full name"],["email","Email","email"],["password","Password (10+ characters)","password"]],"Create account",async d=>{await api("/api/auth/register","POST",d);await login(d)},"Account created");
+  root.replaceChildren(el("div",{id:"auth"},el("h2",{textContent:"Windko HotelOS"}),tabs,body,back));return}
+ try{hotels=await api("/api/hotels")}catch(e){toast(e.message);return}
+ if(!hotels.length){const sent=await api("/api/join/mine").catch(()=>[]);
+  root.replaceChildren(el("div",{id:"auth"},sent.length?table("Your requests",["Hotel","Department","Status"],sent.map(x=>[x.hotel,x.role,x.status])):null,btn("Check approval",async()=>{},"Checked"),
+  staffForm(false),form("Or register your own hotel",[["name","Hotel name"]],"Create hotel",d=>api("/api/hotels","POST",d),"Hotel created"),btn("Sign out",async()=>signOut(),"",true)));return}
+ if(!hotels.some(x=>x.id===hotel))hotel=hotels[0].id;
+ try{me=await api(h("/me"))}catch(e){toast(e.message);return}
+ if(!can(NEEDS[page]))page="My work";
+ const sub=await api(h("/subscription")).catch(()=>null);if(mine!==turn)return;
+ const picker=el("select",{},...hotels.map(x=>el("option",{value:x.id,textContent:x.name,selected:x.id===hotel})));picker.onchange=()=>{hotel=picker.value;render()};
+ const main=el("main",{},el("div",{className:"top"},el("div",{},el("h2",{textContent:page}),el("small",{textContent:new Date().toDateString()+" · signed in as "+me.role})),picker));
+ if(sub&&sub.status==="trial"){const days=Math.max(0,Math.ceil((new Date(sub.ends_at)-Date.now())/864e5));const b=el("button",{textContent:"See plans"});b.onclick=()=>{page="Plan";render()};
+  main.append(el("div",{className:"banner"},el("span",{textContent:sub.active?`Free trial: ${days} day${days===1?"":"s"} left`:"Your free trial has ended"}),can("reports.view")?b:null))}
+ if(page==="Rooms"&&can("rooms.manage")){const c=await api(h("/rooms")).catch(()=>[1]);if(mine!==turn)return;
+  if(!c.length)main.append(el("div",{className:"card"},el("h3",{textContent:"New here? Try it with sample data"}),el("p",{textContent:"Adds one room type, three rooms and a guest, all marked Sample, to this hotel."}),btn("Add sample data",sample,"Sample data added")))}
+ const nav=el("aside",{},el("b",{textContent:"Windko HotelOS"}));
+ for(const [group,names] of GROUPS){const allowed=names.filter(n=>can(NEEDS[n]));if(!allowed.length)continue;nav.append(el("h6",{textContent:group}));
+  for(const n of allowed){const b=el("button",{className:n===page?"on":""},icon(n),n);b.dataset.page=n;b.onclick=()=>{page=n;render()};nav.append(b)}}
+ nav.append(btn("Sign out",async()=>{showAuth=false;signOut()},"",true));
+ root.replaceChildren(el("div",{id:"app"},nav,main));badges();
+ try{const cards=await PAGES[page]();if(mine===turn)main.append(...cards.filter(Boolean))}catch(e){if(mine===turn)main.append(el("div",{className:"card",textContent:e.message}))}
+}
+async function badges(){
+ const at=hotel,count={},open=x=>x.status!=="resolved";
+ const jobs=[["Control centre","/board",d=>d.filter(open).length],["My work","/board?mine=true",d=>d.filter(open).length],
+  ["Complaints","/board",d=>d.filter(open).length],["Rooms","/board",d=>new Set(d.filter(x=>open(x)&&x.room).map(x=>x.room)).size],
+  ["Bookings","/reservations?status=enquiry",d=>d.length],["Payments","/payments",d=>d.length],
+  ["Housekeeping","/tasks",d=>d.filter(t=>t.status!=="done").length],["WhatsApp","/whatsapp/conversations",d=>d.filter(c=>c.needs_human).length],
+  ["Approvals","/join-requests",d=>d.requests.filter(r=>r.status==="pending").length]];
+ const seen={};
+ await Promise.all(jobs.map(async([name,path,size])=>{if(!can(NEEDS[name]))return;try{count[name]=size(await(seen[path]||=api(h(path))))}catch(e){}}));
+ if(at!==hotel)return;
+ for(const b of document.querySelectorAll("aside button[data-page]")){b.querySelector(".badge")?.remove();
+  const n=count[b.dataset.page];if(n)b.append(el("span",{className:"badge",textContent:n>99?"99+":n,title:n+" waiting"}))}
+}
+setInterval(()=>{if(token&&document.getElementById("app"))badges()},60000);
+render();
+</script></html>

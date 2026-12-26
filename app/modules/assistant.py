@@ -4,13 +4,14 @@ import secrets
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text as sql
 from app.core import plans
 from app.core.tenant import tenant
 from app.models.housekeeping import Notification
 from app.models.operations import Guest, Reservation, Room, RoomCategory
 from app.models.whatsapp import Conversation, Faq, Message
 from app.modules.housekeeping import staff_roles
+from app.modules.team import problem_category, reporter
 
 MENU = "Reply ROOMS for prices, BOOK to request a booking, or STAFF to speak to a person."
 HANDOVER = "A member of our team will reply to you shortly."
@@ -120,6 +121,7 @@ def handle(db, hotel, phone, text, provider_id=None):
     except HTTPException:
         can_book = False
     ids = {"organization_id": hotel.organization_id, "hotel_id": hotel.id}
+    report = reporter(db, hotel, phone, staff_roles(db, hotel))
     reply = None
     with tenant(db, hotel.id):
         if provider_id and db.scalar(select(Message.id).where(Message.provider_id == provider_id)):
@@ -132,7 +134,16 @@ def handle(db, hotel, phone, text, provider_id=None):
                 db.flush()
             db.add(Message(**ids, conversation_id=chat.id, direction="in", body=text[:2000], provider_id=provider_id))
         if chat and not chat.needs_human:
-            reply, chat.state = answer(db, hotel, chat, phone, text[:500], can_book)
+            category = problem_category(text) if report and not chat.state.get("step") else None
+            if category:
+                reply, chat.state = report(category, text[:1500])
+            elif chat.state.get("step") == "ident":
+                db.execute(sql("UPDATE complaints SET description = description || :d, "
+                               "room_label = COALESCE(room_label, :r) WHERE id = :i"),
+                           {"d": " | Guest says: " + text[:200], "r": text[:60], "i": chat.state["complaint"]})
+                reply, chat.state = "Thank you. Our team has your details.", {}
+            else:
+                reply, chat.state = answer(db, hotel, chat, phone, text[:500], can_book)
             db.add(Message(**ids, conversation_id=chat.id, direction="out", body=reply))
             if chat.needs_human or (not chat.state and "not confirmed yet" in reply):
                 for user_id in staff:

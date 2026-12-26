@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 from app.core.deps import get_db
 from app.core.guard import allowed, found, owned
 from app.core.tenant import tenant
+from app.core import plans
+from app.modules.team import route
 from app.models.complaints import Complaint
 from app.models.housekeeping import Notification
 from app.models.operations import Guest, Room
@@ -41,6 +43,8 @@ def view(c):
 @router.post("", status_code=201)
 def create(data: NewComplaint, hotel: Hotel = Depends(CREATE), db: Session = Depends(get_db)):
     managers = [i for i, (_, role) in staff_roles(db, hotel).items() if role in ("owner", "manager")]
+    people = staff_roles(db, hotel)
+    automatic = "complaint_automation" in plans.features(db, hotel.organization_id)
     with tenant(db, hotel.id):
         if data.guest_id:
             found(db.get(Guest, data.guest_id), "Guest")
@@ -48,6 +52,8 @@ def create(data: NewComplaint, hotel: Hotel = Depends(CREATE), db: Session = Dep
             found(db.get(Room, data.room_id), "Room")
         item = Complaint(**owned(hotel), **data.model_dump())
         db.add(item)
+        if automatic:
+            route(db, hotel, item, people)
         for user_id in managers:
             db.add(Notification(**owned(hotel), user_id=user_id, message=f"New {data.priority} priority {data.category} complaint"))
         db.flush()

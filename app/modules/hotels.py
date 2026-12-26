@@ -18,7 +18,7 @@ class Named(BaseModel):
 
 class Staff(BaseModel):
     email: str
-    role: Literal["manager", "receptionist", "housekeeping", "accountant"]
+    role: Literal["manager", "receptionist", "housekeeping", "accountant", "maintenance"]
 
 
 def view(hotel: Hotel):
